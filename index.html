@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Then and Now Cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;500;600&family=Pixelify+Sans:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: blush paper, dusty rose and sage, plum ink. Layout: one centred deck on top, wide grids below. The big italic year on the card back is the one bold moment. */
+:root{--bg:#f5eef0;--paper:#fffbfb;--ink:#30252b;--muted:#74646c;--rose:#a64d66;--rose-tint:#f4dde2;--sage:#4a6f61;--sage-tint:#dbe8e0;--line:#e6d8dc;--display:'Instrument Serif',Georgia,serif;--body:'Outfit',system-ui,sans-serif;--pixel:'Pixelify Sans','Courier New',monospace;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.45 var(--body)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1000px;margin:0 auto;padding:28px 20px 8px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px}
+.brand h1{margin:0;font:400 46px/1 var(--display)}
+.brand h1 em{color:var(--rose)}
+.brand p{margin:6px 0 0;color:var(--muted);font-size:15px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:10px 18px;cursor:pointer;font-weight:500;font-size:15px}
+.tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+main{max-width:1000px;margin:0 auto;padding:12px 20px 64px}
+[hidden]{display:none!important}
+</style>
+<header class="top">
+  <div class="brand">
+    <h1>Then <em>&amp;</em> now</h1>
+    <p>Two card games for one lesson: was and were, then can and could.</p>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Lesson parts">
+    <button class="tab" role="tab" id="tab-warm" aria-controls="panel-warm" aria-selected="true">1 · Was / Were there…?</button>
+    <button class="tab" role="tab" id="tab-can" aria-controls="panel-can" aria-selected="false">2 · Can / Could</button>
+  </nav>
+</header>
+
+<main>
+<style>
+.turn{margin:12px 0 18px;text-align:center;font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.turn b{color:var(--rose);font-weight:600}
+.scene{position:relative;width:min(100%,380px);height:500px;margin:0 auto;perspective:1400px}
+.scene::before,.scene::after{content:"";position:absolute;inset:0;border-radius:28px;border:1px solid var(--line)}
+.scene::before{background:var(--rose-tint);transform:rotate(-3deg)}
+.scene::after{background:var(--sage-tint);transform:rotate(2.4deg)}
+.card{position:absolute;inset:0;z-index:1;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.3,.7,.2,1)}
+.card.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:20px 24px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 22px 40px -26px rgba(90,40,60,.45)}
+.back{transform:rotateY(180deg)}
+.meta{align-self:stretch;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);min-height:40px}
+.ago{border:1.5px solid var(--rose);background:var(--rose-tint);color:var(--rose);border-radius:999px;padding:6px 14px;font-weight:600;cursor:pointer;font-size:14px}
+.ago[disabled]{cursor:default;opacity:.7}
+.icon{width:152px;height:152px;border-radius:50%;display:grid;place-items:center;background:var(--rose-tint);margin:10px 0 18px;flex:none}
+.icon.sage{background:var(--sage-tint)}
+.icon svg{width:84px;height:84px}
+.emo,.glyph{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:74px;line-height:1}
+.name{margin:0;font:400 38px/1.05 var(--display);text-wrap:balance}
+.q{margin:auto 0 0;font-size:19px;font-weight:500;text-wrap:balance}
+.q.frame-q{font:400 28px/1.15 var(--display);color:var(--rose)}
+.hint{margin-top:10px;border:0;background:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px;padding:4px 8px}
+.verdict{margin:14px 0 0;font:italic 400 34px/1.1 var(--display);color:var(--ink)}
+.verdict.yes{color:var(--sage)}
+.verdict.no{color:var(--rose)}
+.since{margin:16px 0 0;font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.bigyear{margin:0;font:italic 400 104px/1 var(--display);color:var(--rose);font-variant-numeric:tabular-nums}
+.when{margin:4px 0 0;color:var(--muted);font-size:15px}
+.fact{margin:14px 0 0;font-size:16px;text-wrap:balance}
+.res{margin:auto 0 0;border-radius:999px;padding:7px 18px;font-weight:600;font-size:15px}
+.res.ok{background:var(--sage-tint);color:var(--sage)}
+.res.miss{background:var(--rose-tint);color:var(--rose)}
+.done-title{margin:26px 0 6px;font:italic 400 44px/1 var(--display)}
+.done-score{margin:0;color:var(--muted)}
+.bridge{margin:auto 0 8px;font:400 27px/1.2 var(--display);text-wrap:balance}
+.bridge small{display:block;margin-top:14px;font:500 16px/1.3 var(--body);color:var(--rose)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:34px auto 0;min-height:50px}
+.btn{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:12px 22px;font-weight:500;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.rose{background:var(--rose);border-color:var(--rose);color:#fff}
+.btn.sage{border-color:var(--sage);color:var(--sage);background:var(--paper)}
+.btn.ink{background:var(--ink);color:#fff}
+.score{display:flex;gap:12px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.score div{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-size:15px}
+.score b{font-weight:600;margin-right:6px}
+.score span{color:var(--muted)}
+</style>
+<section id="panel-warm" role="tabpanel" aria-labelledby="tab-warm">
+  <p class="turn" id="turn"></p>
+  <div class="scene">
+    <div class="card" id="card">
+      <div class="face front" id="front"></div>
+      <div class="face back" id="back"></div>
+    </div>
+  </div>
+  <div class="actions" id="actions"></div>
+  <div class="score" id="score"></div>
+
+</section>
+
+<style>
+.frames{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 6px}
+.frame{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:8px 18px;font:400 22px/1.2 var(--display)}
+.frame b{font-weight:400;color:var(--rose)}
+.frame.then b{color:var(--sage)}
+.step{margin-top:34px}
+.step>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:16px}
+.num{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:inline-grid;place-items:center;font-weight:600;font-size:15px;align-self:center}
+.step h2{margin:0;font:500 26px/1.15 var(--pixel)}
+.step header p{flex-basis:100%;margin:0 0 0 48px;color:var(--muted);font-size:16px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.people.then{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.pcard{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:18px 14px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer;text-align:center;transition:transform .15s,border-color .15s}
+.pcard:hover{transform:translateY(-2px);border-color:var(--rose)}
+.pcard[aria-pressed="true"]{border-color:var(--sage)}
+.who{font:500 23px/1.1 var(--pixel)}
+.who small{font:400 14px var(--body);color:var(--muted);margin-left:6px}
+.pic{width:100%;max-width:190px;aspect-ratio:1;border-radius:22px;background:var(--rose-tint);display:block;overflow:hidden}
+.pic.sage{background:var(--sage-tint)}
+.pic img,.bub i img,.chip img{display:block;width:100%;height:100%;object-fit:contain}
+.line{min-height:3em;font-size:16px;color:var(--muted);display:flex;align-items:center;text-wrap:balance}
+.pcard[aria-pressed="true"] .line{color:var(--ink);font-weight:500}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
+.bub{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.bub i{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:18px;font-style:normal;background:var(--sage-tint)}
+.bub.no i{background:var(--rose-tint)}
+.bub i::after{content:"✓";position:absolute;top:-4px;right:-4px;width:24px;height:24px;border-radius:50%;background:var(--sage);color:#fff;font:600 13px/24px var(--body);font-style:normal}
+.bub.no i::after{content:"✕";background:var(--rose)}
+.bub em{font-style:normal;font-size:13px;color:var(--muted);line-height:1.2}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;margin-bottom:16px}
+.seg button{border:0;background:transparent;padding:10px 20px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px}
+.chip{position:relative;background:var(--paper);border:1.5px solid var(--line);border-radius:20px;padding:10px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-size:15px;line-height:1.2}
+.chip img{width:92px;height:92px;flex:none}
+.chip.yes{border-color:var(--sage);background:var(--sage-tint)}
+.chip.no{border-color:var(--rose);background:var(--rose-tint)}
+.chip.yes::after,.chip.no::after{position:absolute;top:-7px;right:-7px;width:26px;height:26px;border-radius:50%;color:#fff;font:600 14px/26px var(--body);text-align:center}
+.chip.yes::after{content:"✓";background:var(--sage)}
+.chip.no::after{content:"✕";background:var(--rose)}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:20px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:18px 22px;min-height:132px}
+.box h3{margin:0 0 8px;font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.box p{margin:0;font:400 26px/1.25 var(--display);text-wrap:pretty}
+.box p.empty{font:400 16px/1.4 var(--body);color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+<section id="panel-can" role="tabpanel" aria-labelledby="tab-can" hidden>
+  <div class="frames" aria-label="Sentence frames">
+    <span class="frame">Now: I <b>can</b> … · I <b>can't</b> …</span>
+    <span class="frame then">Then: I <b>could</b> … · I <b>couldn't</b> …</span>
+  </div>
+
+  <section class="step">
+    <header><span class="num">A</span><h2>Now: what can they do?</h2><p>Look at the picture and say a sentence. Tap the card to check. Then ask: Can you?</p></header>
+    <div class="people" id="nowGrid"></div>
+  </section>
+
+  <section class="step">
+    <header><span class="num">B</span><h2>Then: what could they do at six?</h2><p>Green is yes, rose is no. Say what each child could and couldn't do. Then ask: Could you?</p></header>
+    <div class="people then" id="thenGrid"></div>
+  </section>
+
+  <section class="step">
+    <header><span class="num">C</span><h2>Me, now and then</h2><p>Tap a picture once for yes and twice for no. Choose the time first.</p></header>
+    <div class="seg" role="group" aria-label="Choose the time">
+      <button id="modeNow" aria-pressed="true">Now</button>
+      <button id="modeThen" aria-pressed="false">When I was six</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="out">
+      <div class="box"><h3>Now</h3><p id="outNow"></p></div>
+      <div class="box"><h3>When I was six</h3><p id="outThen"></p></div>
+    </div>
+  </section>
+
+</section>
+</main>
+
+<script>
+(function(){
+var NOW=new Date().getFullYear();
+var AGOS=[10,15,20,30];
+var ITEMS=[
+ {svg:'qr',name:'a QR code',pl:false,year:1994,fact:'It was made in Japan to track car parts.'},
+ {svg:'bt',name:'Bluetooth',pl:false,year:1999,fact:'Its name comes from a Danish Viking king.'},
+ {emoji:'🛵',name:'online food delivery',pl:false,year:2001,fact:'Just Eat started in Denmark in 2001.',avoid:[30]},
+ {emoji:'🖨️',name:'3D printing',pl:false,year:1984,fact:'The first 3D printers appeared in the 1980s.'},
+ {emoji:'🌐',name:'Wikipedia',pl:false,year:2001,fact:'It started in January 2001.'},
+ {emoji:'🥛',name:'oat milk',pl:false,year:1994,fact:'A Swedish company, Oatly, started to sell it in the 1990s.'},
+ {emoji:'💬',name:'text messages',pl:true,year:1992,fact:'The first text message was sent in December 1992.'},
+ {emoji:'😊',name:'emoji',pl:true,year:1999,fact:'The first emoji were made in Japan.'},
+ {emoji:'🥤',name:'energy drinks',pl:true,year:1987,fact:'Red Bull went on sale in Austria in 1987.'},
+ {emoji:'▶️',name:'YouTube',pl:false,year:2005,fact:'The first YouTube video is from April 2005.'},
+ {emoji:'📷',name:'Instagram',pl:false,year:2010,fact:'Instagram started in 2010.'},
+ {emoji:'🎵',name:'TikTok',pl:false,year:2017,fact:'TikTok came out around the world in 2017.'},
+ {emoji:'📱',name:'an iPhone',pl:false,year:2007,fact:'The first iPhone came out in 2007.'}
+];
+var NOWP=[
+ {n:'Anna',i:'anna-tiktok',t:'do TikTok dances'},
+ {n:'Leo',i:'leo-selfie',t:'take selfies'},
+ {n:'Sofia',i:'sofia-draw',t:'draw'},
+ {n:'Max',i:'max-skate',t:'ride a skateboard'},
+ {n:'Kate',i:'kate-film',t:'make videos'},
+ {n:'Tim',i:'tim-games',t:'play computer games'}
+];
+var THENP=[
+ {n:'Lena',p:'she',a:[['lena-swim','swim',1],['lena-scooter','ride a scooter',1],['lena-read','read',0]]},
+ {n:'Tom',p:'he',a:[['tom-sing','sing',1],['tom-tablet','play on a tablet',1],['tom-swim','swim',0]]},
+ {n:'Ida',p:'she',a:[['ida-draw','draw',1],['ida-dance','dance',1],['ida-bike','ride a bike',0]]},
+ {n:'Ben',p:'he',a:[['ben-football','play football',1],['ben-lego','build with Lego',1],['ben-sing','sing',0]]}
+];
+var ABIL=[['me-draw','draw'],['me-film','make videos'],['me-tiktok','do TikTok dances'],['me-selfie','take selfies'],['me-swim','swim'],['me-bike','ride a bike'],['me-read','read'],['me-sing','sing'],['me-horse','ride a horse'],['me-games','play computer games'],['me-guitar','play the guitar'],['me-bake','bake']];
+function pic(n){return '<img src="img/'+n+'.png" alt="" width="360" height="360">';}
+
+var FRAME_CARDS=2;
+var S={order:[],i:0,ago:20,flipped:false,hint:false,sc:{you:{n:0,ok:0},teacher:{n:0,ok:0}},mine:{now:{},then:{}},mode:'now'};
+function $(s){return document.querySelector(s);}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function allowed(it){return AGOS.filter(function(n){return !(it.avoid&&it.avoid.indexOf(n)>-1);});}
+function pickAgo(it){var l=allowed(it);return l[Math.floor(Math.random()*l.length)];}
+function joinAnd(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
+function joinOr(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' or '+a[a.length-1];}
+
+/* icons */
+function qrSvg(){
+  var N=21,seed=7,d='';
+  function rnd(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;}
+  function fin(x,y){return (x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12);}
+  for(var y=0;y<N;y++)for(var x=0;x<N;x++){if(fin(x,y))continue;if(rnd()>0.5)d+='M'+x+' '+y+'h1v1h-1z';}
+  var f='';
+  [[0,0],[14,0],[0,14]].forEach(function(o){
+    f+='<rect x="'+o[0]+'" y="'+o[1]+'" width="7" height="7" style="fill:var(--ink)"/>'+
+       '<rect x="'+(o[0]+1)+'" y="'+(o[1]+1)+'" width="5" height="5" style="fill:#fff"/>'+
+       '<rect x="'+(o[0]+2)+'" y="'+(o[1]+2)+'" width="3" height="3" style="fill:var(--ink)"/>';
+  });
+  return '<svg viewBox="-1 -1 23 23" aria-hidden="true"><rect x="-1" y="-1" width="23" height="23" rx="2" style="fill:#fff"/><path d="'+d+'" style="fill:var(--ink)"/>'+f+'</svg>';
+}
+function btSvg(){
+  return '<svg viewBox="0 0 32 32" aria-hidden="true"><polyline points="8,9 24,23 16,30 16,2 24,9 8,23" style="fill:none;stroke:var(--sage);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"/></svg>';
+}
+function iconHtml(it){
+  if(it.svg==='qr')return qrSvg();
+  if(it.svg==='bt')return btSvg();
+  return '<span class="emo" aria-hidden="true">'+it.emoji+'</span>';
+}
+
+/* part 1: was / were */
+function item(){return ITEMS[S.order[S.i]];}
+function guesser(){return S.i%2===0?'you':'teacher';}
+function question(it,ago){return (it.pl?'Were':'Was')+' there '+it.name+' '+ago+' years ago?';}
+function renderTurn(){
+  var t=$('#turn');
+  if(S.i>=S.order.length){t.innerHTML='Deck finished';return;}
+  t.innerHTML=guesser()==='you'?'Teacher asks · <b>You guess</b>':'You ask · <b>Teacher guesses</b>';
+}
+function renderFront(){
+  var it=item(),tint=S.i%2===0?'':' sage';
+  $('#front').innerHTML=
+    '<div class="meta"><span>'+(S.i+1)+' / '+S.order.length+'</span>'+
+    '<button class="ago" id="ago" aria-label="Change the number of years">'+S.ago+' years ago ↻</button></div>'+
+    '<div class="icon'+tint+'">'+iconHtml(it)+'</div>'+
+    '<h2 class="name">'+it.name+'</h2>'+
+    (S.hint
+      ? '<p class="q">'+question(it,S.ago)+'</p>'
+      : '<p class="q frame-q">'+(S.i<FRAME_CARDS?'Was / Were there … ':'… ')+S.ago+' years ago?</p><button class="hint" id="hint">Show the sentence</button>');
+  $('#card').classList.remove('flipped');
+}
+function renderBack(guess){
+  var it=item(),existed=it.year<=NOW-S.ago,right=(guess===existed);
+  var yes=it.pl?'were':'was',no=it.pl?"weren't":"wasn't";
+  $('#back').innerHTML=
+    '<p class="verdict '+(existed?'yes':'no')+'">'+(existed?'Yes, there '+yes+'.':'No, there '+no+'.')+'</p>'+
+    '<p class="since">First appeared</p>'+
+    '<p class="bigyear">'+it.year+'</p>'+
+    '<p class="when">'+S.ago+' years ago was '+(NOW-S.ago)+'.</p>'+
+    '<p class="fact">'+it.fact+'</p>'+
+    '<p class="res '+(right?'ok':'miss')+'">'+(right?'Good guess.':'Not this time.')+'</p>';
+}
+function renderActions(){
+  var a=$('#actions');
+  if(S.i>=S.order.length){
+    a.innerHTML='<button class="btn rose" data-act="goCan">Next: Can / Could →</button><button class="btn" data-act="again">Play again</button>';
+    return;
+  }
+  var it=item();
+  if(S.flipped){
+    a.innerHTML='<button class="btn ink" data-act="next">'+(S.i===S.order.length-1?'Finish':'Next card →')+'</button>';
+  }else{
+    a.innerHTML='<button class="btn rose" data-act="yes">I guess there '+(it.pl?'were':'was')+'.</button>'+
+                '<button class="btn sage" data-act="no">I guess there '+(it.pl?"weren't":"wasn't")+'.</button>';
+  }
+}
+function renderScore(){
+  function p(k,label){var s=S.sc[k];return '<div><b>'+label+'</b>'+s.ok+'<span> / '+s.n+'</span></div>';}
+  $('#score').innerHTML=p('you','You')+p('teacher','Teacher');
+}
+function renderFinish(){
+  var y=S.sc.you,t=S.sc.teacher;
+  $('#card').classList.remove('flipped');
+  $('#front').innerHTML=
+    '<p class="done-title">All done.</p>'+
+    '<p class="done-score">You '+y.ok+' / '+y.n+' · Teacher '+t.ok+' / '+t.n+'</p>'+
+    '<p class="bridge">20 years ago there was no TikTok.<br>What couldn\'t people do?<small>They couldn\'t …</small></p>';
+}
+function renderGame(){
+  renderTurn();renderScore();
+  if(S.i>=S.order.length){renderFinish();}else{renderFront();}
+  renderActions();
+}
+function newDeck(){
+  S.order=shuffle(ITEMS.map(function(_,i){return i;}));
+  S.i=0;S.flipped=false;S.hint=false;S.sc={you:{n:0,ok:0},teacher:{n:0,ok:0}};
+  S.ago=pickAgo(item());
+  renderGame();
+}
+function guess(g){
+  if(S.flipped||S.i>=S.order.length)return;
+  var it=item(),right=(g===(it.year<=NOW-S.ago)),who=S.sc[guesser()];
+  who.n++;if(right)who.ok++;
+  renderBack(g);S.flipped=true;
+  $('#card').classList.add('flipped');
+  renderScore();renderActions();
+}
+function next(){
+  S.i++;S.flipped=false;S.hint=false;
+  if(S.i<S.order.length){S.ago=pickAgo(item());}
+  renderGame();
+}
+$('#actions').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var a=b.getAttribute('data-act');
+  if(a==='yes')guess(true);
+  else if(a==='no')guess(false);
+  else if(a==='next')next();
+  else if(a==='again')newDeck();
+  else if(a==='goCan')showTab('can');
+});
+$('#front').addEventListener('click',function(e){
+  if(e.target.closest('#hint')){S.hint=true;renderFront();return;}
+  var b=e.target.closest('#ago');if(!b||S.flipped)return;
+  var l=allowed(item()),k=l.indexOf(S.ago);
+  S.ago=l[(k+1)%l.length];
+  renderFront();
+});
+
+/* part 2: can / could */
+function renderNow(){
+  $('#nowGrid').innerHTML=NOWP.map(function(p,i){
+    return '<button class="pcard" data-i="'+i+'" aria-pressed="false">'+
+      '<span class="who">'+p.n+'</span>'+
+      '<span class="pic'+(i%2?' sage':'')+'">'+pic(p.i)+'</span>'+
+      '<span class="line">Tap to check</span></button>';
+  }).join('');
+}
+$('#nowGrid').addEventListener('click',function(e){
+  var b=e.target.closest('.pcard');if(!b)return;
+  var p=NOWP[+b.getAttribute('data-i')],on=b.getAttribute('aria-pressed')==='true';
+  b.setAttribute('aria-pressed',on?'false':'true');
+  b.querySelector('.line').textContent=on?'Tap to check':p.n+' can '+p.t+'.';
+});
+function renderThen(){
+  $('#thenGrid').innerHTML=THENP.map(function(p,i){
+    var trio=p.a.map(function(x){
+      return '<span class="bub '+(x[2]?'yes':'no')+'"><i>'+pic(x[0])+'</i><em>'+x[1]+'<span class="sr">, '+(x[2]?'could':'couldn\'t')+'</span></em></span>';
+    }).join('');
+    return '<button class="pcard" data-i="'+i+'" aria-pressed="false">'+
+      '<span class="who">'+p.n+'<small>at six</small></span>'+
+      '<span class="trio">'+trio+'</span>'+
+      '<span class="line">Tap to check</span></button>';
+  }).join('');
+}
+$('#thenGrid').addEventListener('click',function(e){
+  var b=e.target.closest('.pcard');if(!b)return;
+  var p=THENP[+b.getAttribute('data-i')],on=b.getAttribute('aria-pressed')==='true';
+  b.setAttribute('aria-pressed',on?'false':'true');
+  var yes=p.a.filter(function(x){return x[2];}).map(function(x){return x[1];});
+  var no=p.a.filter(function(x){return !x[2];}).map(function(x){return x[1];});
+  b.querySelector('.line').textContent=on?'Tap to check':p.n+' could '+joinAnd(yes)+', but '+p.p+' couldn\'t '+joinOr(no)+'.';
+});
+function renderChips(){
+  var m=S.mine[S.mode];
+  $('#chips').innerHTML=ABIL.map(function(a,i){
+    var st=m[i]===1?' yes':m[i]===2?' no':'';
+    return '<button class="chip'+st+'" data-i="'+i+'" aria-label="'+a[1]+(m[i]===1?', yes':m[i]===2?', no':'')+'">'+
+      pic(a[0])+'<span>'+a[1]+'</span></button>';
+  }).join('');
+}
+function sentences(){
+  function lists(m){var y=[],n=[];ABIL.forEach(function(a,i){if(m[i]===1)y.push(a[1]);else if(m[i]===2)n.push(a[1]);});return {y:y,n:n};}
+  var now=lists(S.mine.now),then=lists(S.mine.then),t1='',t2='';
+  if(now.y.length)t1+='I can '+joinAnd(now.y)+'. ';
+  if(now.n.length)t1+='I can\'t '+joinOr(now.n)+'.';
+  if(then.y.length)t2+='When I was six, I could '+joinAnd(then.y)+'. ';
+  if(then.n.length)t2+=(then.y.length?'':'When I was six, ')+'I couldn\'t '+joinOr(then.n)+'.';
+  function put(sel,t){var el=$(sel);if(t.trim()){el.className='';el.textContent=t.trim();}else{el.className='empty';el.textContent='Tap the pictures to build your sentences.';}}
+  put('#outNow',t1);put('#outThen',t2);
+}
+$('#chips').addEventListener('click',function(e){
+  var b=e.target.closest('.chip');if(!b)return;
+  var i=+b.getAttribute('data-i'),m=S.mine[S.mode];
+  m[i]=((m[i]||0)+1)%3;
+  if(!m[i])delete m[i];
+  renderChips();sentences();
+  var again=$('#chips .chip[data-i="'+i+'"]');if(again)again.focus();
+});
+function setMode(m){
+  S.mode=m;
+  $('#modeNow').setAttribute('aria-pressed',m==='now'?'true':'false');
+  $('#modeThen').setAttribute('aria-pressed',m==='then'?'true':'false');
+  renderChips();
+}
+$('#modeNow').addEventListener('click',function(){setMode('now');});
+$('#modeThen').addEventListener('click',function(){setMode('then');});
+
+/* tabs */
+var TABS={warm:['#tab-warm','#panel-warm'],can:['#tab-can','#panel-can']};
+function showTab(n){
+  if(!TABS[n])n='warm';
+  Object.keys(TABS).forEach(function(k){
+    var on=k===n;
+    $(TABS[k][0]).setAttribute('aria-selected',on?'true':'false');
+    $(TABS[k][1]).hidden=!on;
+  });
+  try{history.replaceState(null,'','#'+(n==='warm'?'warm-up':'can-could'));}catch(e){}
+  window.scrollTo(0,0);
+}
+$('#tab-warm').addEventListener('click',function(){showTab('warm');});
+$('#tab-can').addEventListener('click',function(){showTab('can');});
+window.addEventListener('hashchange',function(){showTab(location.hash==='#can-could'?'can':'warm');});
+
+/* start */
+function start(d){
+  renderNow();renderThen();
+  if(d&&d.mine){S.mine=d.mine;}
+  if(d&&d.mode){S.mode=d.mode;}
+  setMode(S.mode);sentences();
+  if(d&&d.order&&d.order.length===ITEMS.length&&typeof d.i==='number'){
+    S.order=d.order;S.i=d.i;S.ago=d.ago;S.sc=d.sc||S.sc;S.flipped=false;renderGame();
+  }else{newDeck();}
+  showTab(location.hash==='#can-could'?'can':'warm');
+}
+window.claude?.hot?.snapshot?.(function(){return {order:S.order,i:S.i,ago:S.ago,sc:S.sc,mine:S.mine,mode:S.mode};});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+})();
+</script>
+</body>
+</html>
